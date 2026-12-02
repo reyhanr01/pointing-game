@@ -1,4 +1,4 @@
-# They Point At You 👉
+# POINTING GAME !!
 
 A little game: the whole page is a photo of people pointing. Hold your
 cursor still at any spot, wait a moment, and the photo swivels so the
