@@ -1,7 +1,7 @@
 /* They Point At You — a full-screen photo of people pointing.
-   Hold the cursor still and the photo swivels so the finger lands
-   exactly on the cursor. A blurred copy of the photo fills the
-   background so the swivel never shows an edge. */
+   Hold the cursor still and the photo zooms so the finger lands
+   exactly on the cursor. Photos never rotate and never slide;
+   a blurred copy of the photo fills the background. */
 
 * { box-sizing: border-box; }
 
@@ -12,7 +12,9 @@ html, body {
   background: #101018;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   user-select: none;
+  -webkit-user-select: none;
   cursor: crosshair;
+  touch-action: none;
 }
 
 .layer {
@@ -20,23 +22,28 @@ html, body {
   inset: 0;
   opacity: 0;
   transition: opacity 0.9s ease;
+  pointer-events: none;
 }
 
 .layer.visible { opacity: 1; }
 
-.mover {
+/* The zoom is the only motion a photo ever makes. It scales about the
+   screen center; JS picks the exact zoom level that puts the cursor
+   on the finger's line. */
+.zoomer {
   position: absolute;
   inset: 0;
-  /* Slides the photo so the pointing hand lands in a good spot */
-  transition: transform 0.8s cubic-bezier(0.3, 1.25, 0.5, 1);
+  transform-origin: 50% 50%;
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .layer .bg {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 130%;
-  height: 130%;
+  width: 135%;
+  height: 135%;
   object-fit: cover;
   transform: translate(-50%, -50%);
   filter: blur(36px) brightness(0.55) saturate(1.25);
@@ -46,12 +53,20 @@ html, body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 105%;
-  height: 105%;
+  /* Oversized so zooming out a little still covers the screen.
+     Keep in sync with S in app.js. */
+  width: 140%;
+  height: 140%;
   object-fit: cover;
   transform: translate(-50%, -50%);
-  /* Rotation pivots around the finger's knuckle (set per photo in JS) */
-  transition: transform 0.8s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.38) 100%);
+  z-index: 3;
 }
 
 /* Lock-on ring that fills while the cursor settles */
@@ -62,11 +77,12 @@ html, body {
   margin: -26px 0 0 -26px;
   pointer-events: none;
   z-index: 5;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
 }
 
 .ring-bg {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.25);
+  stroke: rgba(255, 255, 255, 0.28);
   stroke-width: 4;
 }
 
@@ -92,21 +108,40 @@ html, body {
   pointer-events: none;
   padding: 24px;
   z-index: 10;
+  transition: opacity 0.7s ease;
 }
+
+.hint.faded { opacity: 0; }
 
 .hint h1 {
   margin: 0 0 8px;
-  font-size: 2.4rem;
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
   color: #fff;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
 }
 
 .hint p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 1.05rem;
   line-height: 1.5;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
 }
 
+.credit {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  z-index: 10;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
 .hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .layer, .zoomer, .hint { transition-duration: 0.15s; }
+}
