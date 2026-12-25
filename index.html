@@ -7,20 +7,23 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Two stacked layers so we can crossfade. Each layer has a blurred
-       ambient background plus the sharp photo that swivels to aim. -->
+  <!-- Two stacked layers so we can crossfade. Each layer is a blurred
+       ambient copy behind the sharp photo. Photos never rotate or slide —
+       the only motion is a gentle zoom. -->
   <div class="layer visible" id="layerA">
-    <div class="mover" id="moverA">
+    <div class="zoomer" id="zoomerA">
       <img class="bg" id="bgA" src="img/online-1259327.jpg" alt="" />
       <img class="sharp" id="photoA" src="img/online-1259327.jpg" alt="People pointing at your cursor" />
     </div>
   </div>
   <div class="layer" id="layerB">
-    <div class="mover" id="moverB">
+    <div class="zoomer" id="zoomerB">
       <img class="bg" id="bgB" src="img/online-1259327.jpg" alt="" />
       <img class="sharp" id="photoB" src="img/online-1259327.jpg" alt="People pointing at your cursor" />
     </div>
   </div>
+
+  <div class="vignette"></div>
 
   <!-- The "locking on" ring that fills while your cursor settles -->
   <div id="ring" class="hidden">
@@ -32,8 +35,10 @@
 
   <div id="hint" class="hint">
     <h1>👉 They point at you</h1>
-    <p>Hold your cursor still for a moment…<br />and they'll point right at it.</p>
+    <p>Hold your cursor still — or tap anywhere —<br />and they'll point right at it.</p>
   </div>
+
+  <div class="credit">Photos from Pexels</div>
 
   <script src="app.js"></script>
 </body>
