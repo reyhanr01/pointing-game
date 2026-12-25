@@ -1,40 +1,49 @@
-# POINTING GAME !!
+# They Point At You 👉
 
 A little game: the whole page is a photo of people pointing. Hold your
-cursor still at any spot, wait a moment, and the photo swivels so the
-finger points EXACTLY at your cursor. Move again, hold still, and they
-re-aim.
+cursor still at any spot (or tap, on a phone), wait a moment, and the
+photo zooms so the finger points EXACTLY at your cursor. Move again,
+hold still, and they re-aim.
 
 ## How the trick works
 
-A photo's fingers can't move — but the photo itself can rotate and
-slide. The app keeps a pool of 36 real photos. Every pointing photo
-knows its TRUE finger angle, measured from the actual pixels (and
-corrected for the photo's aspect ratio, which the old calibration
-ignored — that alone threw angles off by up to ~11°), plus the exact
-knuckle position that serves as the rotation pivot. When your cursor
+The photos never rotate and never slide — the only motion allowed is
+zooming in or out. That still permits exact aim: when a photo zooms
+about the center of the screen, the pointing hand travels along a line
+from the center, so for the right photo there is one zoom level where
+the finger's line passes precisely through your cursor.
+
+The app keeps a pool of 138 calibrated pointing shots (69 landscape
+photos plus mirrored copies), all real photos from Pexels, plus 10
+point-at-the-camera shots for when your cursor sits near the middle. Every photo
+knows its knuckle and fingertip positions, measured from the actual
+pixels, and its finger's TRUE angle (corrected for the photo's aspect
+ratio — ignoring that skews angles by up to ~11°). When your cursor
 settles, the app:
 
-1. measures the exact angle from the screen center to your cursor,
-2. picks the loaded photo whose true finger angle is nearest,
-3. rotates the photo about the knuckle by exactly the leftover difference,
-4. slides the photo so the knuckle sits on the aim line, back from your
-   cursor — so the finger's ray passes precisely through the cursor pixel.
+1. solves, for every loaded photo, the exact zoom level that would put
+   your cursor on the finger's ray,
+2. scores each candidate — zoom near 1× looks most natural, the
+   fingertip must not overshoot your cursor, hand and fingertip stay
+   on screen, person-scale photos beat giant close-up hands,
+3. crossfades to the winner with a gentle zoom settle into exact aim.
 
-The finger lands right on your cursor, every time (tested: max ray
-error 0.02°, max rotation ~23°). A blurred copy of the photo fills the
-screen edges.
+A blurred copy of the photo fills the background, and when your cursor
+sits near the middle you get someone pointing straight at the camera.
+Simulated over desktop, tablet, and phone screens, every cursor spot
+gets an answer, and ~90%+ of spots get a strict exact-aim photo at a
+natural zoom.
 
 ## Photos
 
 Real, freely-licensed photos from [Pexels](https://www.pexels.com/license/)
 (free to use, no attribution required — thanks to the photographers
-there). 22 photos: 14 pointing in measured directions, each with a
-horizontally-mirrored twin for full directional coverage, plus 8 people
-pointing straight at the camera for when your cursor sits near the
-middle. Each directional photo was calibrated by hand: the knuckle and
-fingertip were located in the actual image, and the finger angle was
-computed in true pixel space.
+there). 50 gathered photos pointing in measured directions — up, down,
+sideways, diagonal — each with a horizontally-mirrored twin, for 100
+aimable shots, plus 14 people pointing straight at the camera. Each
+directional photo was calibrated from the actual image: knuckle and
+fingertip located in the pixels, finger angle computed in true pixel
+space.
 
 ## Run it
 
@@ -45,9 +54,10 @@ hover somewhere, and hold still.
 
 - `index.html` — two stacked full-screen photos (for crossfading), a
   lock-on ring, and the intro hint
-- `styles.css` — oversized swiveling photos, the filling progress ring
-- `app.js` — cursor settle detection (2.5 s), exact-aim angle math,
-  calibrated photo pool
-- `img/` — 36 photos: 28 directional (14 real photos + mirrors) and
-  8 pointing at the camera (extra photos load lazily after the first few)
-- `img-src/online/` — the original downloaded Pexels photos
+- `styles.css` — oversized photos, zoom-only motion, the filling
+  progress ring, vignette
+- `app.js` — cursor settle detection (2.5 s mouse, tap on touch),
+  zoom-solve aim math, calibrated photo pool
+- `img/` — 114 photos: 100 directional (50 real photos + mirrors) and
+  14 pointing at the camera (a core set loads first, the rest trickle in)
+- `tools/` — coverage simulator and preview renderer used to verify aim
